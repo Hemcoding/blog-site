@@ -1,10 +1,17 @@
 <?php 
 
    include __DIR__ . '/../db.php';
-        $stmt = $conn->prepare("SELECT posts.*, categories.name AS category_name
-            FROM posts
-            INNER JOIN categories ON posts.category_id = categories.id
-            WHERE posts.author_id = ?");
+        $stmt = $conn->prepare("SELECT 
+        p.*,
+        c.name AS category_name,
+        u.name AS author_name,
+        (SELECT COUNT(*) FROM comments WHERE post_id = p.id) AS comment_count
+    FROM posts p
+    LEFT JOIN categories c ON p.category_id = c.id
+    LEFT JOIN users u ON p.author_id = u.id
+    WHERE author_id = ?
+    ORDER BY p.created_at DESC
+");
         $stmt->bind_param("i", $_SESSION['id']);
         $stmt->execute();
         $posts = $stmt->get_result();
@@ -12,10 +19,13 @@
 
         if(isset($_POST['delete'])){
             $id = $_POST['delete'];
-            $stmt = $conn->prepare("DELETE FROM posts WHERE id = ?");
-            $stmt->bind_param("i", $id);
-            $stmt->execute();
-            // header("Location: dashboard.php?module=My posts");
+            $delCom = $conn->prepare("DELETE FROM comments WHERE post_id = ?");
+            $delCom->bind_param("i", $id);
+            $delCom->execute();
+
+            $delPost = $conn->prepare("DELETE FROM posts WHERE id = ?");
+            $delPost->bind_param("i", $id);
+            $delPost->execute();
             header("Location: ../dashboard.php?module=" . urlencode('My posts'));
             exit;
         }
@@ -59,7 +69,7 @@
 
     .wrap{
       width:100%;
-      max-width:var(--max-width);
+      /* max-width:var(--max-width); */
     }
 
     /* Header */
@@ -110,6 +120,7 @@
       cursor:pointer;
       font-weight:600;
       box-shadow:0 6px 14px rgba(74,144,226,0.12);
+      text-decoration: none;
     }
 
     /* Card */
@@ -202,6 +213,40 @@
     /* utility */
     .muted { color:var(--muted); font-size:13px; }
     .small { font-size:13px; color:var(--muted); }
+
+    /* Make table scroll horizontally on small screens */
+.table-responsive {
+    width: 100%;
+    overflow-x: auto;
+    margin-top: 10px;
+    border-radius: 10px;
+}
+
+.table-responsive::-webkit-scrollbar {
+    height: 8px;
+}
+
+.table-responsive::-webkit-scrollbar-thumb {
+    background: #cbd5e1;
+    border-radius: 50px;
+}
+
+.table-responsive::-webkit-scrollbar-track {
+    background: #f1f5f9;
+}
+
+/* Adjust table layout on smaller screens */
+@media (max-width: 720px) {
+  .posts-table thead {
+    font-size: 12px;
+  }
+  
+  .posts-table tbody td {
+    font-size: 13px;
+    white-space: nowrap;
+  }
+}
+
   </style>
   
 </head>
@@ -215,27 +260,21 @@
       </div>
 
       <div class="controls">
-        <div class="search">
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden style="margin-right:8px;opacity:.6">
-            <path d="M21 21l-4.35-4.35" stroke="#111827" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
-            <circle cx="11" cy="11" r="6" stroke="#111827" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
-          </svg>
-          <input placeholder="Search posts..." />
-        </div>
-
-        <button class="btn">New Post</button>
+        
+<a href="../dashboard.php?module=Create+post" style="color:white text-decoration:none"><button class="btn" >New Post</button></a>
+        
       </div>
     </div>
 
     <div class="card">
- 
+ <div class="table-responsive">
       <table class="posts-table" aria-describedby="my-posts-list">
         <thead>
           <tr>
             <th style="min-width:300px text-align:center">Title</th>
             <th>Category</th>
             <!-- <th>Status</th> -->
-            <th>Views</th>
+            <th>Comments</th>
             <th>Published</th>
             <th style="text-align:right">Actions</th>
           </tr>
@@ -251,7 +290,7 @@
             </td>
             <td><?= $post['category_name'] ?></td> 
             <!-- <td><span class="badge published">Published</span></td> -->
-            <td>1,234</td>
+            <td><?= $post['comment_count'] ?></td>
             <td><?= date('M d, Y', strtotime($post['created_at'])) ?>   <?= date('g:i a', strtotime($post['created_at'])) ?></td>
             <td style="text-align:right">
                  <a class="action-btn view" href="dashboard.php?module=blogpage&id=<?= $post['id'] ?>">View</a>
@@ -265,7 +304,7 @@
        <?php endforeach; ?>
         </tbody>
       </table>
-
+</div>
      
 
   </div>

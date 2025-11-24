@@ -53,6 +53,7 @@
     <style>
     .form-container {
         width: 100%;
+        margin: 3rem auto;
         background: #fff;
         padding: 20px;
         border-radius: 8px;
@@ -78,7 +79,7 @@
 
     form input:focus,
     form select:focus {
-    border-color: #6c5ce7;
+    border-color: #4a90e2;
     box-shadow: 0 0 4px rgba(108, 92, 231, 0.4);
     outline: none;
     }
@@ -101,9 +102,9 @@
 </style>
 </head> 
 <body>
-   <h2>Create New Post</h2>
-
-<div class="form-container">
+    
+    <div class="form-container">
+        <h2>Create New Post</h2>
 
     <form action="modules/Create post.php" method="POST" enctype="multipart/form-data">
 
@@ -130,7 +131,7 @@
 
 
         <label>Featured Image</label>
-        <input type="file" name="image">
+        <input type="file" name="image" required>
 
         <button type="submit" class="btn" name="submit">Publish Post</button>
     </form>

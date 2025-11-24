@@ -37,66 +37,7 @@ if(isset($_POST['submit'])){
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Document</title>
-    <style >
-        body {
-    font-family: Arial, sans-serif;
-    background: #f5f6fa;
-    display: flex;
-    justify-content: center;
-    align-items: center;
-    height: 100vh;
-    margin: 0;
-}
-
-form {
-    background: #fff;
-    padding: 25px 30px;
-    border-radius: 10px;
-    box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
-    width: 350px;
-}
-
-form label {
-    display: block;
-    margin: 10px 0 5px;
-    font-weight: bold;
-    color: #333;
-}
-
-form input,
-form select {
-    width: 100%;
-    padding: 10px;
-    margin-bottom: 15px;
-    border: 1px solid #ccc;
-    border-radius: 5px;
-    font-size: 14px;
-    transition: 0.2s;
-}
-
-form input:focus,
-form select:focus {
-    border-color: #6c5ce7;
-    box-shadow: 0 0 4px rgba(108, 92, 231, 0.4);
-    outline: none;
-}
-
-form input[type="submit"] {
-    background: #6c5ce7;
-    color: white;
-    border: none;
-    cursor: pointer;
-    font-size: 16px;
-    padding: 12px;
-    border-radius: 5px;
-    transition: background 0.2s;
-}
-
-form input[type="submit"]:hover {
-    background: #5a4bcf;
-}
-
-    </style>
+    <link rel="stylesheet" href="index.css">
 </head>
 <body>
     <form action="register.php" method="POST">
@@ -111,6 +52,10 @@ form input[type="submit"]:hover {
             <option value="Subscriber">Subscriber</option>
         </select>
         <input type="submit" name="submit" value="Register">
+
+         <div style="width: 100%; text-align: center; margin-top: 10px;">
+                <a href="login.php">Login</a>
+            </div>
     </form>
 </body>
 </html>

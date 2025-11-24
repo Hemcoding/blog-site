@@ -1,40 +1,69 @@
 <?php
-
-if (!isset($_GET['id'])) {
-    die("Post ID is required.");
-} else {
-
-$post_id = $_GET['id'];
-
+// session_start();
+if (session_status() == PHP_SESSION_NONE) {
+         session_start();
+    }
 include __DIR__ . '/../db.php';
 
-$stmt = $conn->prepare("SELECT 
+if (!isset($_GET['id']) && !isset($_POST['post_id'])) {
+    die("Post ID is required.");
+}
+
+$post_id = isset($_GET['id']) ? $_GET['id'] : $_POST['post_id'];
+
+
+if (isset($_POST['submit'])) {
+
+    $comment = $_POST['comment'];
+    $user_id = $_SESSION['id'];
+    $email   = $_SESSION['email'];
+
+    $stmt = $conn->prepare("
+        INSERT INTO comments (post_id, user_id, email, comment)
+        VALUES (?, ?, ?, ?)
+    ");
+    $stmt->bind_param("iiss", $post_id, $user_id, $email, $comment);
+    $stmt->execute();
+
+    header("Location: ../dashboard.php?module=blogpage&id=" . $post_id);
+    exit;
+}
+
+
+$stmt = $conn->prepare("
+    SELECT 
         p.id AS post_id,
         p.title,
         p.content,
         p.image,
         p.created_at,
-
         u.name AS author_name,
         c.name AS category_name
-
     FROM posts p
     LEFT JOIN users u ON p.author_id = u.id
     LEFT JOIN categories c ON p.category_id = c.id
-   
-    WHERE p.id = ?");
+    WHERE p.id = ?
+");
 $stmt->bind_param("i", $post_id);
 $stmt->execute();
 $post = $stmt->get_result()->fetch_assoc();
-$stmt = $conn->prepare("SELECT * FROM comments WHERE post_id = ?");
+
+if (!$post) {
+    die("Post not found.");
+}
+
+
+$stmt = $conn->prepare(" SELECT 
+        c.*,
+        u.name AS user_name
+    FROM comments c
+    LEFT JOIN users u ON c.user_id = u.id
+    WHERE c.post_id = ?
+    ORDER BY c.created_at DESC");
 $stmt->bind_param("i", $post_id);
 $stmt->execute();
 $comments = $stmt->get_result();
 
-if (!$post) {
-    die("Post not found or you are not the author.");
-}
-}
 ?>
 
 
@@ -147,6 +176,7 @@ if (!$post) {
 <body>
 
 <div class="blog-container">
+    <!-- <a href="../dashboard.php?module=My+posts" style="text-decoration:none; color:black;">Back to My Posts</a> -->
 
     <h1 class="blog-title"><?= htmlspecialchars($post['title']) ?></h1>
 
@@ -173,7 +203,7 @@ if (!$post) {
         <?php foreach ($comments as $c): ?>
             <div class="comment-item">
                 <div class="comment-author">
-                    <?= htmlspecialchars($c['author']) ?>
+                    <?= htmlspecialchars($c['user_name']) ?>
                 </div>
 
                 <div class="comment-date">
@@ -192,12 +222,12 @@ if (!$post) {
         <!-- Add Comment Form -->
         <div class="comment-form">
             <h3>Add a Comment</h3>
-            <form action="add_comment.php" method="POST">
+            <form action="modules/blogpage.php" method="POST">
                 <input type="hidden" name="post_id" value="<?= $post_id ?>">
 
                 <textarea name="comment" rows="4" placeholder="Write your comment..." required></textarea>
 
-                <button type="submit">Submit Comment</button>
+                <button type="submit" name = "submit">Submit Comment</button>
             </form>
         </div>
     </div>

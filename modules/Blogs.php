@@ -1,16 +1,16 @@
 <?php
-session_start();
-include 'db.php';
+include __DIR__ . '/../db.php';
 
 // Fetch all blogs with category + user
-$query = "
-    SELECT p.*, c.category_name, u.name AS author_name
+$stmt = $conn->prepare("
+    SELECT p.*, c.name As category_name, u.name As author_name
     FROM posts p
     LEFT JOIN categories c ON p.category_id = c.id
     LEFT JOIN users u ON p.author_id = u.id
     ORDER BY p.created_at DESC
-";
-$result = $conn->query($query);
+");
+$stmt->execute();
+$result = $stmt->get_result();
 ?>
 
 <!DOCTYPE html>
@@ -28,16 +28,17 @@ $result = $conn->query($query);
             padding: 0;
         }
 
-        .header {
+        .header2 {
             background: #4a90e2;
             color: white;
             padding: 20px;
-            text-align: center;
+            /* text-align: center; */
             font-size: 26px;
             font-weight: bold;
-            position: sticky;
-            top: 0;
-            z-index: 100;
+            /* position: sticky;
+            top: 5rem;
+            z-index: 100; */
+            border-radius: 8px;
         }
 
         .blog-container {
@@ -109,37 +110,41 @@ $result = $conn->query($query);
 </head>
 <body>
 
-<div class="header">Latest Blogs</div>
 
-<div class="blog-container">
+
+
+    <div class="header2">Latest Blogs</div>
     
-    <?php while($row = $result->fetch_assoc()): ?>
-        <div class="card">
-            
-            <?php if (!empty($row['image'])): ?>
-                <img src="uploads/<?= $row['image'] ?>" alt="Blog Image">
-            <?php else: ?>
-                <img src="https://via.placeholder.com/400x250?text=No+Image" alt="No Image">
-            <?php endif; ?>
-
-            <div class="card-content">
-                <div class="card-title"><?= $row['title'] ?></div>
-
-                <div class="card-meta">
-                    Category: <b><?= $row['category_name'] ?></b> • 
-                    By <?= $row['author_name'] ?>
+    <div class="blog-container">
+        
+        <?php while($row = $result->fetch_assoc()): ?>
+            <div class="card">
+                
+                <?php if (!empty($row['image'])): ?>
+                    <img src="uploads/<?= $row['image'] ?>" alt="Blog Image">
+                <?php else: ?>
+                    <img src="https://via.placeholder.com/400x250?text=No+Image" alt="No Image">
+                <?php endif; ?>
+    
+                <div class="card-content">
+                    <div class="card-title"><?= $row['title'] ?></div>
+    
+                    <div class="card-meta">
+                        Category: <b><?= $row['category_name'] ?></b> • 
+                        By <?= $row['author_name'] ?>
+                    </div>
+    
+                    <div class="card-desc">
+                        <?= substr($row['content'], 0, 120) ?>...
+                    </div>
+    
+                    <a href="dashboard.php?module=blogpage&id=<?= $row['id'] ?>" class="read-btn">Read More</a>
                 </div>
-
-                <div class="card-desc">
-                    <?= substr($row['content'], 0, 120) ?>...
-                </div>
-
-                <a href="blog.php?id=<?= $row['id'] ?>" class="read-btn">Read More</a>
             </div>
-        </div>
-    <?php endwhile; ?>
+        <?php endwhile; ?>
+    
+    </div>
 
-</div>
 
 </body>
 </html>

@@ -1,6 +1,8 @@
 <?php
 session_start();
 
+$error = "";
+
 if($_SERVER["REQUEST_METHOD"] == "POST"){
     $email = $_POST['email'];
     $password = $_POST['password'];
@@ -25,7 +27,7 @@ if($_SERVER["REQUEST_METHOD"] == "POST"){
             $_SESSION['id'] = $user['id'];
 
             $authorModules = ["Statistic", "Create post", "My posts"];
-            $subscriberModules = ["Blogs", "Liked Blogs"];
+            $subscriberModules = ["Blogs", "My Comments"];
 
             if($user['role'] == 'author'){
                 $_SESSION['modules'] = $authorModules;
@@ -35,10 +37,10 @@ if($_SERVER["REQUEST_METHOD"] == "POST"){
             header("Location: dashboard.php");
             exit;
         } else {
-            echo "Invalid password";
+            $error = "Invalid password";
         }
     } else {
-        echo "Email not found";
+        $error = "Email not found";
     }
 }
 ?>
@@ -55,6 +57,9 @@ if($_SERVER["REQUEST_METHOD"] == "POST"){
 </head>
 <body>
 
+    <?php if ($error): ?>
+        <p style="color: red; font-weight: bold; padding-bottom: 10px;"><?= $error ?></p>
+    <?php endif; ?>
     <div class="login-container">
         <form action="login.php" method="POST">
             <h2>Login</h2>
@@ -66,8 +71,16 @@ if($_SERVER["REQUEST_METHOD"] == "POST"){
             <input type="password" name="password" id="password" required>
 
             <input type="submit" name="submit" value="Login">
+            <div style="width: 100%; text-align: center; margin-top: 10px;">
+                <a href="register.php">Register</a>
+            </div>
         </form>
+
+
     </div>
+   
+
+       
 
 </body>
 </html>
